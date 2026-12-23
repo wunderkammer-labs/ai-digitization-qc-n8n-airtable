@@ -4,13 +4,36 @@
     {
       "parameters": {
         "path": "={{ $env.DATA_INCOMING_PATH || '/data/incoming' }}",
-        "events": ["add"],
-        "options": {}
+        "events": [
+          "add"
+        ],
+        "options": {},
+        "triggerOn": "folder"
       },
       "name": "Local File Trigger",
       "type": "n8n-nodes-base.localFileTrigger",
       "typeVersion": 1,
-      "position": [200, 300]
+      "position": [
+        -20,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $json.path }}",
+        "options": {
+          "dataPropertyName": "data"
+        }
+      },
+      "name": "Read Scan",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        200,
+        300
+      ],
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -19,11 +42,15 @@
           "string": [
             {
               "name": "filePath",
-              "value": "={{ $binary.data.filePath }}"
+              "value": "={{ $('Local File Trigger').item.json.path }}"
+            },
+            {
+              "name": "fileName",
+              "value": "={{ $('Local File Trigger').item.json.path.split('/').pop() }}"
             },
             {
               "name": "safeFileName",
-              "value": "={{ $binary.data.fileName.replace(/[^a-zA-Z0-9._-]/g, '_') }}"
+              "value": "={{ $('Local File Trigger').item.json.path.split('/').pop().replace(/[^a-zA-Z0-9._-]/g, '_') }}"
             }
           ]
         },
@@ -31,8 +58,11 @@
       },
       "name": "Attach File Path",
       "type": "n8n-nodes-base.set",
-      "typeVersion": 3,
-      "position": [400, 300]
+      "typeVersion": 2,
+      "position": [
+        400,
+        300
+      ]
     },
     {
       "parameters": {
@@ -58,15 +88,17 @@
       "name": "Has File Path?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [600, 300]
+      "position": [
+        600,
+        300
+      ]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "http://model-service:8000/predict",
         "sendBody": true,
-        "contentType": "binaryData",
-        "inputDataFieldName": "data",
+        "contentType": "multipart-form-data",
         "options": {
           "response": {
             "response": {
@@ -83,12 +115,25 @@
               "value": "={{ $env.MODEL_API_TOKEN }}"
             }
           ]
+        },
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
         }
       },
       "name": "AI Model Service (try 1)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4,
-      "position": [820, 200]
+      "position": [
+        820,
+        200
+      ],
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -99,7 +144,7 @@
           },
           "conditions": [
             {
-              "leftValue": "={{ $json.statusCode }}",
+              "leftValue": "={{ $json.statusCode || 0 }}",
               "rightValue": 200,
               "operator": {
                 "type": "number",
@@ -114,7 +159,10 @@
       "name": "API OK? (try 1)",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [1040, 200]
+      "position": [
+        1040,
+        200
+      ]
     },
     {
       "parameters": {
@@ -124,15 +172,17 @@
       "name": "Retry Delay 1",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
-      "position": [1040, 420]
+      "position": [
+        1040,
+        420
+      ]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "http://model-service:8000/predict",
         "sendBody": true,
-        "contentType": "binaryData",
-        "inputDataFieldName": "data",
+        "contentType": "multipart-form-data",
         "options": {
           "response": {
             "response": {
@@ -149,12 +199,25 @@
               "value": "={{ $env.MODEL_API_TOKEN }}"
             }
           ]
+        },
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
         }
       },
       "name": "AI Model Service (try 2)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4,
-      "position": [1260, 420]
+      "position": [
+        1260,
+        420
+      ],
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -165,7 +228,7 @@
           },
           "conditions": [
             {
-              "leftValue": "={{ $json.statusCode }}",
+              "leftValue": "={{ $json.statusCode || 0 }}",
               "rightValue": 200,
               "operator": {
                 "type": "number",
@@ -180,7 +243,10 @@
       "name": "API OK? (try 2)",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [1480, 420]
+      "position": [
+        1480,
+        420
+      ]
     },
     {
       "parameters": {
@@ -190,15 +256,17 @@
       "name": "Retry Delay 2",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
-      "position": [1480, 640]
+      "position": [
+        1480,
+        640
+      ]
     },
     {
       "parameters": {
         "method": "POST",
         "url": "http://model-service:8000/predict",
         "sendBody": true,
-        "contentType": "binaryData",
-        "inputDataFieldName": "data",
+        "contentType": "multipart-form-data",
         "options": {
           "response": {
             "response": {
@@ -215,12 +283,25 @@
               "value": "={{ $env.MODEL_API_TOKEN }}"
             }
           ]
+        },
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
         }
       },
       "name": "AI Model Service (try 3)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4,
-      "position": [1700, 640]
+      "position": [
+        1700,
+        640
+      ],
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -231,7 +312,7 @@
           },
           "conditions": [
             {
-              "leftValue": "={{ $json.statusCode }}",
+              "leftValue": "={{ $json.statusCode || 0 }}",
               "rightValue": 200,
               "operator": {
                 "type": "number",
@@ -246,7 +327,10 @@
       "name": "API OK? (try 3)",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [1920, 640]
+      "position": [
+        1920,
+        640
+      ]
     },
     {
       "parameters": {
@@ -272,67 +356,356 @@
       "name": "Quality Router",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [1920, 200]
+      "position": [
+        1920,
+        200
+      ]
     },
     {
       "parameters": {
         "operation": "create",
-        "baseId": "={{ $env.AIRTABLE_BASE_ID }}",
-        "tableId": "={{ $env.AIRTABLE_TABLE_NAME }}",
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "Object ID": "={{ $binary.data.fileName.split('.')[0] }}",
-            "File name": "={{ $binary.data.fileName }}",
-            "File path or URL": "={{ $binary.data.filePath }}",
+            "Object ID": "={{ $('Attach File Path').item.json.fileName.split('.')[0] }}",
+            "File name": "={{ $('Attach File Path').item.json.fileName }}",
+            "File path or URL": "={{ $('Attach File Path').item.json.filePath }}",
             "Status": "QC Passed",
-            "Quality": "={{ $json.body.quality }}",
+            "Quality": "={{ (v => v.charAt(0).toUpperCase() + v.slice(1))($json.body?.quality || 'low') }}",
             "Quality score": "={{ $json.body.score }}",
             "Defects (text summary)": "={{ Array.isArray($json.body.reasons) ? $json.body.reasons.join(', ') : '' }}",
             "Finger in frame": "={{ $json.body.defects.finger_in_frame }}",
             "Skew (degrees)": "={{ $json.body.defects.skew_degrees }}",
-            "Blur level": "={{ $json.body.defects.blur }}",
+            "Blur level": "={{ (v => v.charAt(0).toUpperCase() + v.slice(1))($json.body?.defects?.blur || 'none') }}",
             "Glare present": "={{ $json.body.defects.glare }}",
             "Cutoff edges": "={{ $json.body.defects.cutoff_edges }}",
             "AI Analysis Report": "={{ $json.body.rich_text_report }}",
-            "Tags": "={{ $json.body.semantic_tags }}"
-          }
+            "Tags": "={{ $json.body?.semantic_tags || [] }}"
+          },
+          "schema": [
+            {
+              "id": "Object ID",
+              "displayName": "Object ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "File name",
+              "displayName": "File name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "File path or URL",
+              "displayName": "File path or URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "Quality",
+              "displayName": "Quality",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "Quality score",
+              "displayName": "Quality score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "Defects (text summary)",
+              "displayName": "Defects (text summary)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "Finger in frame",
+              "displayName": "Finger in frame",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
+            },
+            {
+              "id": "Skew (degrees)",
+              "displayName": "Skew (degrees)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "Blur level",
+              "displayName": "Blur level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "Glare present",
+              "displayName": "Glare present",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
+            },
+            {
+              "id": "Cutoff edges",
+              "displayName": "Cutoff edges",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
+            },
+            {
+              "id": "AI Analysis Report",
+              "displayName": "AI Analysis Report",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "Tags",
+              "displayName": "Tags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            }
+          ]
+        },
+        "resource": "record",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.AIRTABLE_BASE_ID }}"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.AIRTABLE_TABLE_NAME }}"
+        },
+        "options": {
+          "typecast": true
         }
       },
       "name": "Airtable (passed)",
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2,
-      "position": [2140, 100]
+      "position": [
+        2140,
+        100
+      ]
     },
     {
       "parameters": {
         "operation": "create",
-        "baseId": "={{ $env.AIRTABLE_BASE_ID }}",
-        "tableId": "={{ $env.AIRTABLE_TABLE_NAME }}",
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "Object ID": "={{ $binary.data.fileName.split('.')[0] }}",
-            "File name": "={{ $binary.data.fileName }}",
-            "File path or URL": "={{ $binary.data.filePath }}",
+            "Object ID": "={{ $('Attach File Path').item.json.fileName.split('.')[0] }}",
+            "File name": "={{ $('Attach File Path').item.json.fileName }}",
+            "File path or URL": "={{ $('Attach File Path').item.json.filePath }}",
             "Status": "QC Failed – Needs Review",
-            "Quality": "={{ $json.body?.quality || 'low' }}",
+            "Quality": "={{ (v => v.charAt(0).toUpperCase() + v.slice(1))($json.body?.quality || 'low') }}",
             "Quality score": "={{ $json.body?.score || 0 }}",
-            "Defects (text summary)": "={{ Array.isArray($json.body?.reasons) ? $json.body.reasons.join(', ') : 'AI call failed (status ' + ($json.statusCode || 'unknown') + ')' }}",
+            "Defects (text summary)": "={{ Array.isArray($json.body?.reasons) ? $json.body.reasons.join(', ') : 'The checker did not respond (status ' + ($json.statusCode || 'unknown') + ')' }}",
             "Finger in frame": "={{ $json.body?.defects?.finger_in_frame || false }}",
             "Skew (degrees)": "={{ $json.body?.defects?.skew_degrees || 0 }}",
-            "Blur level": "={{ $json.body?.defects?.blur || 'unknown' }}",
+            "Blur level": "={{ (v => v.charAt(0).toUpperCase() + v.slice(1))($json.body?.defects?.blur || 'none') }}",
             "Glare present": "={{ $json.body?.defects?.glare || false }}",
             "Cutoff edges": "={{ $json.body?.defects?.cutoff_edges || false }}",
-            "AI Analysis Report": "={{ $json.body?.rich_text_report || 'AI did not return a report. Please review manually.' }}",
+            "AI Analysis Report": "={{ $json.body?.rich_text_report || 'The checker did not return a report. Please review manually.' }}",
             "Tags": "={{ $json.body?.semantic_tags || [] }}"
-          }
+          },
+          "schema": [
+            {
+              "id": "Object ID",
+              "displayName": "Object ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "File name",
+              "displayName": "File name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "File path or URL",
+              "displayName": "File path or URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "Quality",
+              "displayName": "Quality",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "Quality score",
+              "displayName": "Quality score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "Defects (text summary)",
+              "displayName": "Defects (text summary)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "Finger in frame",
+              "displayName": "Finger in frame",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
+            },
+            {
+              "id": "Skew (degrees)",
+              "displayName": "Skew (degrees)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number"
+            },
+            {
+              "id": "Blur level",
+              "displayName": "Blur level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "Glare present",
+              "displayName": "Glare present",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
+            },
+            {
+              "id": "Cutoff edges",
+              "displayName": "Cutoff edges",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "boolean"
+            },
+            {
+              "id": "AI Analysis Report",
+              "displayName": "AI Analysis Report",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "Tags",
+              "displayName": "Tags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "array"
+            }
+          ]
+        },
+        "resource": "record",
+        "base": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.AIRTABLE_BASE_ID }}"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.AIRTABLE_TABLE_NAME }}"
+        },
+        "options": {
+          "typecast": true
         }
       },
       "name": "Airtable (failed)",
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2,
-      "position": [2140, 400]
+      "position": [
+        2140,
+        400
+      ]
     },
     {
       "parameters": {
@@ -358,7 +731,10 @@
       "name": "Allow shell moves? (passed)",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [2360, 80]
+      "position": [
+        2360,
+        80
+      ]
     },
     {
       "parameters": {
@@ -384,25 +760,34 @@
       "name": "Allow shell moves? (failed)",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [2360, 420]
+      "position": [
+        2360,
+        420
+      ]
     },
     {
       "parameters": {
-        "command": "={{ 'mv -- ' + JSON.stringify($binary.data.filePath) + ' ' + JSON.stringify(($env.DATA_PROCESSED_PATH || '/data/processed') + '/') }}"
+        "command": "={{ 'mv -- ' + JSON.stringify($('Attach File Path').item.json.filePath) + ' ' + JSON.stringify(($env.DATA_PROCESSED_PATH || '/data/processed') + '/') }}"
       },
       "name": "Move to processed",
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
-      "position": [2560, 40]
+      "position": [
+        2560,
+        40
+      ]
     },
     {
       "parameters": {
-        "command": "={{ 'mv -- ' + JSON.stringify($binary.data.filePath) + ' ' + JSON.stringify(($env.DATA_FAILED_PATH || '/data/failed') + '/') }}"
+        "command": "={{ 'mv -- ' + JSON.stringify($('Attach File Path').item.json.filePath) + ' ' + JSON.stringify(($env.DATA_FAILED_PATH || '/data/failed') + '/') }}"
       },
       "name": "Move to failed",
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
-      "position": [2560, 380]
+      "position": [
+        2560,
+        380
+      ]
     },
     {
       "parameters": {
@@ -420,7 +805,10 @@
       "name": "Skip move (passed)",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3,
-      "position": [2560, 140]
+      "position": [
+        2560,
+        140
+      ]
     },
     {
       "parameters": {
@@ -438,7 +826,10 @@
       "name": "Skip move (failed)",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3,
-      "position": [2560, 480]
+      "position": [
+        2560,
+        480
+      ]
     },
     {
       "parameters": {
@@ -449,11 +840,11 @@
           "parameters": [
             {
               "name": "fileName",
-              "value": "={{ $binary.data.fileName }}"
+              "value": "={{ $('Attach File Path').item.json.fileName }}"
             },
             {
               "name": "filePath",
-              "value": "={{ $binary.data.filePath }}"
+              "value": "={{ $('Attach File Path').item.json.filePath }}"
             },
             {
               "name": "status",
@@ -461,7 +852,7 @@
             },
             {
               "name": "message",
-              "value": "AI call failed or missing filePath"
+              "value": "The checker did not respond, or the file path is missing"
             }
           ]
         },
@@ -470,7 +861,10 @@
       "name": "Notify Failure",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4,
-      "position": [1700, 820],
+      "position": [
+        1700,
+        820
+      ],
       "onError": "continueRegularOutput"
     },
     {
@@ -498,7 +892,44 @@
       "name": "Set Missing Path Payload",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3,
-      "position": [820, 540]
+      "position": [
+        820,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $('Attach File Path').item.json.filePath }}",
+        "options": {
+          "dataPropertyName": "data"
+        }
+      },
+      "name": "Read Scan (retry 1)",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        580
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $('Attach File Path').item.json.filePath }}",
+        "options": {
+          "dataPropertyName": "data"
+        }
+      },
+      "name": "Read Scan (retry 2)",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1480,
+        800
+      ],
+      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -506,7 +937,7 @@
       "main": [
         [
           {
-            "node": "Attach File Path",
+            "node": "Read Scan",
             "type": "main",
             "index": 0
           }
@@ -575,7 +1006,7 @@
       "main": [
         [
           {
-            "node": "AI Model Service (try 2)",
+            "node": "Read Scan (retry 1)",
             "type": "main",
             "index": 0
           }
@@ -615,7 +1046,7 @@
       "main": [
         [
           {
-            "node": "AI Model Service (try 3)",
+            "node": "Read Scan (retry 2)",
             "type": "main",
             "index": 0
           }
@@ -748,6 +1179,42 @@
           }
         ]
       ]
+    },
+    "Read Scan": {
+      "main": [
+        [
+          {
+            "node": "Attach File Path",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Scan (retry 1)": {
+      "main": [
+        [
+          {
+            "node": "AI Model Service (try 2)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Scan (retry 2)": {
+      "main": [
+        [
+          {
+            "node": "AI Model Service (try 3)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
+  },
+  "settings": {
+    "executionOrder": "v1"
   }
 }

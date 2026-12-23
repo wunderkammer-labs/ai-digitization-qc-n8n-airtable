@@ -30,7 +30,7 @@ Goal: show current throughput and quality trends.
 
 ## 3. Metadata Enrichment View
 
-Goal: review and refine AI-generated tags while items are already open.
+Goal: review and refine suggested tags while items are already open.
 
 - Layout: Grid or Gallery
 - Key fields:

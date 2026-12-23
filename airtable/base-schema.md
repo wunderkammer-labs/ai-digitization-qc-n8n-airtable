@@ -1,5 +1,7 @@
 # Airtable Base Schema – Digitization QC Log
 
+> The included checking service is a placeholder. The quality, defect, report, and tag fields hold sample values until you connect a real model.
+
 This document describes the Airtable base that supports the AI + n8n + Airtable workflow.
 
 ## Base name
@@ -27,7 +29,7 @@ Use a single table named “Digitized Objects” with the following fields:
 | Glare present         | Checkbox          | True if detected                                           |
 | Cutoff edges          | Checkbox          | True if any margin is cut off                              |
 | AI Analysis Report    | Rich text         | Formatted Markdown summary from AI                         |
-| Tags                  | Multiple select   | AI-suggested content tags (e.g., High Res, Sepia)          |
+| Tags                  | Multiple select   | Suggested content tags (e.g., High Res, Sepia)          |
 | Notes                 | Long text         | Human notes / comments                                     |
 
 ### Recommended views

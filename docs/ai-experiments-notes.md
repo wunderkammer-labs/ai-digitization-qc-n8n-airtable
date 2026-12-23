@@ -2,6 +2,8 @@
 
 Use this file to track model options for image-quality checks in collections workflows.
 
+The repository does not include a trained model. The service in `model-service/app.py` is a placeholder that looks only at image size.
+
 ## Model variants to try
 
 - Teachable Machine -> TensorFlow / ONNX  

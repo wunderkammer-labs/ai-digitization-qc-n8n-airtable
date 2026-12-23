@@ -33,7 +33,7 @@ def test_n8n_shell_move_commands_keep_quoted_paths():
     assert set(move_nodes.keys()) == {"Move to processed", "Move to failed"}
     for command in move_nodes.values():
         assert "mv -- " in command
-        assert "JSON.stringify($binary.data.filePath)" in command
+        assert "JSON.stringify($('Attach File Path').item.json.filePath)" in command
 
 
 def test_ci_actions_are_commit_pinned():
