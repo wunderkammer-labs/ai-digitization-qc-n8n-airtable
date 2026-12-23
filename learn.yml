@@ -1,0 +1,44 @@
+# How this appears on Learn, the Wunderkammer Labs learning library. Change it here, not in Learn.
+title: Automated digitization quality control
+description: Build a workflow that picks up new scans, runs a check and logs the results in Airtable for staff
+  to review. The included check is a placeholder that looks only at image size, so you can add your own.
+topics:
+  - digitization-ocr
+  - data-workflows
+  - ai-ml
+tools:
+  - n8n
+  - Airtable
+  - Docker
+difficulty: Intermediate
+duration: About 3 hours
+attribution: Digital Heritage Innovation Lab
+license:
+  name: MIT
+  path: LICENSE
+adapter: workshop
+pages:
+  - path: README.md
+    label: Overview and setup
+  - path: airtable/base-schema.md
+    slug: airtable/base-schema
+    label: Airtable base schema
+  - path: airtable/interface-design.md
+    slug: airtable/interface-design
+    label: Airtable interface design
+  - path: docs/security.md
+    slug: security
+    label: Security guidance
+  - path: docs/ai-experiments-notes.md
+    slug: model-options
+    label: Model options
+attachments:
+  - path: n8n/workflow-digitization-qc.json
+    page: README.md
+    label: n8n workflow
+  - path: data/sample_qc_output.json
+    page: README.md
+    label: Sample model output
+  - path: data/sample_airtable_export.csv
+    page: airtable/base-schema.md
+    label: Sample Airtable export
