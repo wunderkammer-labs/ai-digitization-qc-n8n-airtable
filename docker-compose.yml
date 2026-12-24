@@ -18,7 +18,7 @@ services:
 
   n8n:
     # Pin to a known-good n8n version to avoid breaking changes on "latest".
-    image: ${N8N_IMAGE:-n8nio/n8n:1.123.112}
+    image: ${N8N_IMAGE:-n8nio/n8n:3.7.6}
     container_name: digitization-qc-n8n
     ports:
       - "127.0.0.1:5678:5678"
@@ -28,11 +28,21 @@ services:
       - N8N_PROTOCOL=http
       - NODE_ENV=production
       - WEBHOOK_URL=http://localhost:5678/
+      # n8n turns these off by default. This workflow needs them:
+      # the folder trigger and the optional file moves,
+      - NODES_EXCLUDE=[]
+      # reading the settings in .env,
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      # and opening scans in /data (and nowhere else).
+      - N8N_RESTRICT_FILE_ACCESS_TO=/data
     env_file:
       - .env
     volumes:
       - n8n_data:/home/node/.n8n
       - ./data:/data
+      - type: bind
+        source: ${SCAN_FOLDER:-./data/incoming}
+        target: /data/incoming
     restart: unless-stopped
     depends_on:
       model-service:

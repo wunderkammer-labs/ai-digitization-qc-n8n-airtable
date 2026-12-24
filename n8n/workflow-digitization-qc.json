@@ -7,7 +7,12 @@
         "events": [
           "add"
         ],
-        "options": {},
+        "options": {
+          "awaitWriteFinish": true,
+          "ignored": "/.",
+          "ignoreMode": "contain",
+          "usePolling": true
+        },
         "triggerOn": "folder"
       },
       "name": "Local File Trigger",
@@ -367,9 +372,9 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "Object ID": "={{ $('Attach File Path').item.json.fileName.split('.')[0] }}",
+            "Object ID": "={{ $('Attach File Path').item.json.fileName.replace(/\\.[^.]+$/, '') }}",
             "File name": "={{ $('Attach File Path').item.json.fileName }}",
-            "File path or URL": "={{ $('Attach File Path').item.json.filePath }}",
+            "File path or URL": "={{ ($env.SCAN_FOLDER || '/data/incoming') + '/' + $('Attach File Path').item.json.fileName }}",
             "Status": "QC Passed",
             "Quality": "={{ (v => v.charAt(0).toUpperCase() + v.slice(1))($json.body?.quality || 'low') }}",
             "Quality score": "={{ $json.body.score }}",
@@ -540,19 +545,19 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "Object ID": "={{ $('Attach File Path').item.json.fileName.split('.')[0] }}",
+            "Object ID": "={{ $('Attach File Path').item.json.fileName.replace(/\\.[^.]+$/, '') }}",
             "File name": "={{ $('Attach File Path').item.json.fileName }}",
-            "File path or URL": "={{ $('Attach File Path').item.json.filePath }}",
+            "File path or URL": "={{ ($env.SCAN_FOLDER || '/data/incoming') + '/' + $('Attach File Path').item.json.fileName }}",
             "Status": "QC Failed – Needs Review",
-            "Quality": "={{ (v => v.charAt(0).toUpperCase() + v.slice(1))($json.body?.quality || 'low') }}",
-            "Quality score": "={{ $json.body?.score || 0 }}",
-            "Defects (text summary)": "={{ Array.isArray($json.body?.reasons) ? $json.body.reasons.join(', ') : 'The checker did not respond (status ' + ($json.statusCode || 'unknown') + ')' }}",
+            "Quality": "={{ $json.body?.quality ? $json.body.quality.charAt(0).toUpperCase() + $json.body.quality.slice(1) : undefined }}",
+            "Quality score": "={{ $json.body?.score }}",
+            "Defects (text summary)": "={{ Array.isArray($json.body?.reasons) ? $json.body.reasons.join(', ') : (c => c === 413 ? 'Not checked: the file is larger than the limits set in .env.' : c === 400 ? 'Not checked: the file is damaged, or is not a JPEG, PNG or TIFF image.' : 'Not checked: the checking service did not return a result (status ' + (c || 'unknown') + ').')(($('AI Model Service (try 3)').isExecuted ? $('AI Model Service (try 3)').first().json.statusCode : $json.statusCode)) }}",
             "Finger in frame": "={{ $json.body?.defects?.finger_in_frame || false }}",
-            "Skew (degrees)": "={{ $json.body?.defects?.skew_degrees || 0 }}",
-            "Blur level": "={{ (v => v.charAt(0).toUpperCase() + v.slice(1))($json.body?.defects?.blur || 'none') }}",
+            "Skew (degrees)": "={{ $json.body?.defects?.skew_degrees }}",
+            "Blur level": "={{ $json.body?.defects?.blur ? $json.body.defects.blur.charAt(0).toUpperCase() + $json.body.defects.blur.slice(1) : undefined }}",
             "Glare present": "={{ $json.body?.defects?.glare || false }}",
             "Cutoff edges": "={{ $json.body?.defects?.cutoff_edges || false }}",
-            "AI Analysis Report": "={{ $json.body?.rich_text_report || 'The checker did not return a report. Please review manually.' }}",
+            "AI Analysis Report": "={{ $json.body?.rich_text_report || 'This scan was not checked. Please review it yourself.' }}",
             "Tags": "={{ $json.body?.semantic_tags || [] }}"
           },
           "schema": [

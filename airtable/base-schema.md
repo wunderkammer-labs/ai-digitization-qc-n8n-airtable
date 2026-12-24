@@ -8,29 +8,41 @@ This document describes the Airtable base that supports the AI + n8n + Airtable 
 
 Digitization QC Log
 
+## Create the base
+
+1. In Airtable, click **+ Create**, choose a workspace, then **Build an app on your own**.
+2. Rename the base to `Digitization QC Log` and its first table to `Digitized Objects`.
+3. Make the table's first field `Object ID`. Delete the other fields that Airtable adds, and any empty rows.
+4. Add the rest of the fields in the table below. Copy each name exactly, including capital letters and parentheses, and choose the type shown. If a name does not match, Airtable refuses the record.
+5. For the single select fields, add the options listed under Notes. For `Tags`, leave the options empty. The workflow adds them.
+
+See Airtable's guides to [creating a base](https://support.airtable.com/docs/creating-a-new-empty-base) and [field types](https://support.airtable.com/docs/supported-field-types-in-airtable-overview).
+
 ## Table: Digitized Objects
 
 Use a single table named “Digitized Objects” with the following fields:
 
 | Field name            | Type              | Notes                                                      |
 |-----------------------|-------------------|------------------------------------------------------------|
-| Object ID             | Single line text  | Identifier, or fallback to file name without extension     |
+| Object ID             | Single line text  | The file name without its extension. Staff can correct it   |
 | File name             | Single line text  | Original file name                                         |
-| File path or URL      | URL or Single text| Location of the file in storage                            |
-| Scan date             | Date (with time)  | When the scan was processed                                |
-| Operator              | Single select     | Name of staff member / digitization operator               |
-| Status                | Single select     | New Scan, QC Pending, QC Passed, QC Failed – Needs Review, Metadata Complete, Digitization Complete |
-| Quality               | Single select     | High, Low                                                  |
-| Quality score         | Number            | 0–100 score from the model                                 |
-| Defects (text summary)| Long text         | Human-readable reasons from the model                      |
+| File path or URL      | Single line text  | Where the scan was when it was checked                     |
+| Scan date             | Date (with time)  | Filled in by staff. The workflow does not set it           |
+| Operator              | Single select     | Filled in by staff. The workflow does not set it           |
+| Status                | Single select     | New Scan, QC Pending, QC Passed, QC Failed – Needs Review, Rescan Required, Metadata Complete, Digitization Complete |
+| Quality               | Single select     | High, Low. Empty if the scan was not checked               |
+| Quality score         | Number            | Whole number, 0–100. Empty if the scan was not checked     |
+| Defects (text summary)| Long text         | Reasons from the model, or why the scan was not checked    |
 | Finger in frame       | Checkbox          | True if detected                                           |
-| Skew (degrees)        | Number            | Approximate skew                                           |
+| Skew (degrees)        | Number            | Approximate skew. Allow one decimal place                  |
 | Blur level            | Single select     | None, Mild, Strong                                         |
 | Glare present         | Checkbox          | True if detected                                           |
 | Cutoff edges          | Checkbox          | True if any margin is cut off                              |
-| AI Analysis Report    | Rich text         | Formatted Markdown summary from AI                         |
+| AI Analysis Report    | Long text         | Turn on rich text formatting. Holds the report             |
 | Tags                  | Multiple select   | Suggested content tags (e.g., High Res, Sepia)          |
 | Notes                 | Long text         | Human notes / comments                                     |
+
+The dash in `QC Failed – Needs Review` is a long dash (–), not a hyphen. Copy the name from this page.
 
 ### Recommended views
 
